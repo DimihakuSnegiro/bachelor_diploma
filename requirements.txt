@@ -2,11 +2,9 @@ PySide6
 matplotlib
 plotly
 numpy
-scipy
 pandas
 pytest
 sqlalchemy
 psycopg
-alembic
 pydantic
 dotenv
