@@ -12,19 +12,20 @@ class DetectionEvent(Event):
         sensor_id = self.location_point_id
         sensor = simulation.sensors[sensor_id]
 
-        detected_object, trigger_number = sensor.detect(simulation.objects)
+        group_id, object_id = sensor.detect(simulation.groups)
 
-        if detected_object is None:
+        if group_id is None or object_id is None:
             return
 
-        relevance_time = simulation.get_expiration_time(self.event_time, detected_object.group_id)
+        trigger_number = sensor.get_trigger_count()
+
+        relevance_time = simulation.get_expiration_time(self.event_time, group_id)
 
         task_info = TaskInfo(
-            group_id=detected_object.group_id,
-            object_id=detected_object.object_id,
+            group_id=group_id,
+            object_id=object_id,
             sensor_id=sensor_id,
             trigger_number=trigger_number,
-            source_id=None,
             relevance_time=relevance_time
         )
         self.event_info = task_info
@@ -35,7 +36,8 @@ class DetectionEvent(Event):
                 event_info=task_info,
                 location_point_id=point,
                 event_code=EventCode.START_PROCESSING,
-                event_time=self.event_time
+                event_time=self.event_time,
+                source_id=None
             )
             simulation.add_event(new_event)
 
@@ -45,7 +47,6 @@ class DetectionEvent(Event):
             object_id=None,
             sensor_id=None,
             trigger_number=None,
-            source_id=None,
             relevance_time=None
         )
         simulation.add_event(EventFactory.create_event(

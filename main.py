@@ -13,6 +13,7 @@ end_time = datetime(2026, 5, 6, 18, 10, 0)
 
 groups = {
     1: Group(
+        group_id=1,
         start_object_id=1,
         end_object_id=5,
         distribution_id=1,
@@ -20,6 +21,7 @@ groups = {
         variance_lifetime=5.0
     ),
     2: Group(
+        group_id=2,
         start_object_id=6,
         end_object_id=10,
         distribution_id=1,
@@ -37,6 +39,7 @@ paths = {
 
 sensors = {
     1: Sensor(
+        sensor_id=1,
         start_detection=start_time,
         distribution_id=1,
         expected_value=5.0,
@@ -46,18 +49,21 @@ sensors = {
 
 points = {
     2: ProcessingPoint(
+        processing_point_id=2,
         distribution_id=1,
         expected_value=3.0,
         variance=1.0,
         channels=1
     ),
     3: ProcessingPoint(
+        processing_point_id=3,
         distribution_id=1,
         expected_value=4.0,
         variance=1.0,
         channels=1
     ),
     4: ProcessingPoint(
+        processing_point_id=4,
         distribution_id=1,
         expected_value=2.0,
         variance=1.0,

@@ -7,5 +7,4 @@ class TaskInfo:
     object_id: int
     sensor_id: int
     trigger_number: int
-    source_id: int
     relevance_time: datetime

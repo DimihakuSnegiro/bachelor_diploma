@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 from model.task import TaskInfo
 from model.enums import EventCode
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
     from core.simulation import SimulationEngine
@@ -10,11 +10,19 @@ if TYPE_CHECKING:
 class Event(ABC):
     event_count = 0
 
-    def __init__(self, event_info: TaskInfo, location_point_id: int, event_code: EventCode, event_time: datetime):
+    def __init__(
+        self,
+        event_info: TaskInfo,
+        location_point_id: int,
+        event_code: EventCode,
+        event_time: datetime,
+        source_id: Optional[int] = None
+    ):
         self.event_info = event_info
         self.location_point_id = location_point_id
         self.event_code = event_code
         self.event_time = event_time
+        self.source_id = source_id
         Event.event_count += 1
         self.order = Event.event_count
 
@@ -35,7 +43,7 @@ class Event(ABC):
             self.event_info.object_id,
             self.event_info.sensor_id,
             self.event_info.trigger_number,
-            self.event_info.source_id,
+            self.source_id,
             self.location_point_id,
             self.event_code.value,
             self.event_time,

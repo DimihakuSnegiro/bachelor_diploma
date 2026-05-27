@@ -4,7 +4,6 @@ from .simulation_settings import SimulationConfig
 from typing import List
 from events.base_event import Event
 from model.enums import EventCode
-from model.object import Object
 from model.task import TaskInfo
 from events.event_factory import EventFactory
 from db.add_events import add_events
@@ -28,7 +27,6 @@ class SimulationHistory:
 class SimulationEngine:
     def __init__(self, settings: SimulationConfig, event_history: SimulationHistory):
         self.events_queue: List[Event] = []
-        self.objects: List[Object] = []
         self.event_history = event_history
         self.start = settings.start
         self.end = settings.end
@@ -46,20 +44,12 @@ class SimulationEngine:
         return current_time + delay
 
     def run_simulation(self):
-        for group_id, group in self.groups.items():
-            for object_id in range(group.start_object_id, group.end_object_id + 1):
-                self.objects.append(Object(
-                    group_id=group_id,
-                    object_id=object_id
-                ))
-
         for sensor_id, sensor in self.sensors.items():
             dummy_info = TaskInfo(
                 group_id=None,
                 object_id=None,
                 sensor_id=None,
                 trigger_number=None,
-                source_id=None,
                 relevance_time=None
             )
             new_event = EventFactory.create_event(
