@@ -10,6 +10,7 @@ from model.sensor import Sensor
 
 start_time = datetime(2026, 5, 6, 16, 10, 0)
 end_time = datetime(2026, 5, 6, 18, 10, 0)
+process_expired_data = True
 
 groups = {
     1: Group(
@@ -77,7 +78,8 @@ simulation_config = SimulationConfig(
     sensors=sensors,
     points=points,
     paths=paths,
-    groups=groups
+    groups=groups,
+    process_expired_data=process_expired_data
 )
 
 history = SimulationHistory()

@@ -13,14 +13,16 @@ from core.simulation import SimulationEngine, SimulationHistory
 from core.simulation_settings import SimulationConfig
 from events.base_event import Event
 from model.group import Group
+from model.enums import EventCode
 from model.processing_point import ProcessingPoint
 from model.sensor import Sensor
 
 
-DETECTION = 2
-WAITING_IN_QUEUE = 3
-START_PROCESSING = 4
-END_PROCESSING = 5
+DETECTION = EventCode.DETECTION.value
+WAITING_IN_QUEUE = EventCode.WAITING_IN_QUEUE.value
+START_PROCESSING = EventCode.START_PROCESSING.value
+END_PROCESSING = EventCode.END_PROCESSING.value
+EXPIRED_DATA_DROPPED = EventCode.EXPIRED_DATA_DROPPED.value
 
 
 @pytest.fixture(autouse=True)
@@ -54,6 +56,28 @@ def event_key(event):
         action_id,
         location_point_id,
         source_id,
+        trigger_number,
+    )
+
+
+def event_key_with_sensor(event):
+    (
+        _group_id,
+        _object_id,
+        sensor_id,
+        trigger_number,
+        source_id,
+        location_point_id,
+        action_id,
+        action_time,
+        _relevance_time,
+    ) = event
+    return (
+        action_time.strftime("%H:%M"),
+        action_id,
+        location_point_id,
+        source_id,
+        sensor_id,
         trigger_number,
     )
 
@@ -196,3 +220,172 @@ def test_processing_route_preserves_source_id_between_points():
     assert ("00:03", START_PROCESSING, 4, 2, 1) in events
     assert ("00:04", END_PROCESSING, 4, 2, 1) in events
     assert ("00:05", END_PROCESSING, 3, 2, 1) in events
+
+
+def test_queued_task_keeps_fifo_priority_when_arrival_matches_completion():
+    start = datetime(2026, 1, 1, 0, 0, 0)
+    config = SimulationConfig(
+        start=start,
+        end=datetime(2026, 1, 1, 0, 12, 0),
+        sensors={
+            1: Sensor(
+                sensor_id=1,
+                start_detection=start,
+                distribution_id=1,
+                expected_value=100.0,
+                variance=0.0,
+            ),
+            5: Sensor(
+                sensor_id=5,
+                start_detection=datetime(2026, 1, 1, 0, 1, 0),
+                distribution_id=1,
+                expected_value=100.0,
+                variance=0.0,
+            ),
+        },
+        points={
+            2: ProcessingPoint(
+                processing_point_id=2,
+                distribution_id=1,
+                expected_value=5.0,
+                variance=0.0,
+                channels=1,
+            ),
+            3: ProcessingPoint(
+                processing_point_id=3,
+                distribution_id=1,
+                expected_value=5.0,
+                variance=0.0,
+                channels=1,
+            ),
+        },
+        paths={1: [2, 3], 5: [3], 2: [3], 3: []},
+        groups={
+            1: Group(
+                group_id=1,
+                start_object_id=1,
+                end_object_id=1,
+                distribution_id=1,
+                expected_lifetime=100.0,
+                variance_lifetime=0.0,
+            )
+        },
+    )
+
+    events = [
+        event_key_with_sensor(event)
+        for event in run_simulation(config)
+        if event[5] == 3 and event[6] in {WAITING_IN_QUEUE, START_PROCESSING, END_PROCESSING}
+    ]
+
+    assert events == [
+        ("00:00", START_PROCESSING, 3, None, 1, 1),
+        ("00:01", WAITING_IN_QUEUE, 3, None, 5, 1),
+        ("00:05", END_PROCESSING, 3, None, 1, 1),
+        ("00:05", WAITING_IN_QUEUE, 3, 2, 1, 1),
+        ("00:05", START_PROCESSING, 3, None, 5, 1),
+        ("00:10", END_PROCESSING, 3, None, 5, 1),
+        ("00:10", START_PROCESSING, 3, 2, 1, 1),
+    ]
+
+
+def test_expired_data_is_dropped_and_logged_when_processing_disabled():
+    start = datetime(2026, 1, 1, 0, 0, 0)
+    config = SimulationConfig(
+        start=start,
+        end=datetime(2026, 1, 1, 0, 10, 0),
+        sensors={
+            1: Sensor(
+                sensor_id=1,
+                start_detection=start,
+                distribution_id=1,
+                expected_value=100.0,
+                variance=0.0,
+            )
+        },
+        points={
+            2: ProcessingPoint(
+                processing_point_id=2,
+                distribution_id=1,
+                expected_value=2.0,
+                variance=0.0,
+                channels=1,
+            ),
+            3: ProcessingPoint(
+                processing_point_id=3,
+                distribution_id=1,
+                expected_value=5.0,
+                variance=0.0,
+                channels=1,
+            ),
+        },
+        paths={1: [2], 2: [3], 3: []},
+        groups={
+            1: Group(
+                group_id=1,
+                start_object_id=1,
+                end_object_id=1,
+                distribution_id=1,
+                expected_lifetime=1.0,
+                variance_lifetime=0.0,
+            )
+        },
+        process_expired_data=False,
+    )
+
+    events = [event_key(event) for event in run_simulation(config)]
+
+    assert ("00:02", EXPIRED_DATA_DROPPED, 3, 2, 1) in events
+    assert ("00:02", START_PROCESSING, 3, 2, 1) not in events
+    assert ("00:07", END_PROCESSING, 3, 2, 1) not in events
+
+
+def test_expired_data_is_processed_when_processing_enabled():
+    start = datetime(2026, 1, 1, 0, 0, 0)
+    config = SimulationConfig(
+        start=start,
+        end=datetime(2026, 1, 1, 0, 10, 0),
+        sensors={
+            1: Sensor(
+                sensor_id=1,
+                start_detection=start,
+                distribution_id=1,
+                expected_value=100.0,
+                variance=0.0,
+            )
+        },
+        points={
+            2: ProcessingPoint(
+                processing_point_id=2,
+                distribution_id=1,
+                expected_value=2.0,
+                variance=0.0,
+                channels=1,
+            ),
+            3: ProcessingPoint(
+                processing_point_id=3,
+                distribution_id=1,
+                expected_value=5.0,
+                variance=0.0,
+                channels=1,
+            ),
+        },
+        paths={1: [2], 2: [3], 3: []},
+        groups={
+            1: Group(
+                group_id=1,
+                start_object_id=1,
+                end_object_id=1,
+                distribution_id=1,
+                expected_lifetime=1.0,
+                variance_lifetime=0.0,
+            )
+        },
+        process_expired_data=True,
+    )
+
+    events = [event_key(event) for event in run_simulation(config)]
+
+    assert ("00:02", START_PROCESSING, 3, 2, 1) in events
+    assert ("00:07", END_PROCESSING, 3, 2, 1) in events
+    assert ("00:02", EXPIRED_DATA_DROPPED, 3, 2, 1) not in events

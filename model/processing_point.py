@@ -29,10 +29,13 @@ class ProcessingPoint:
         self.queue.append((task, source_id))
         return False
     
-    def finish(self) -> Optional[Tuple[TaskInfo, Optional[int]]]:
-        self.busy_channels -= 1
-        
+    def release_channel(self) -> Optional[Tuple[TaskInfo, Optional[int]]]:
         if self.queue:
             return self.queue.popleft()
+
+        self.busy_channels -= 1
         
         return None
+
+    def finish(self) -> Optional[Tuple[TaskInfo, Optional[int]]]:
+        return self.release_channel()

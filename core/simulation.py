@@ -34,6 +34,7 @@ class SimulationEngine:
         self.points = settings.points
         self.paths = settings.paths
         self.groups = settings.groups
+        self.process_expired_data = settings.process_expired_data
 
     def add_event(self, new_event: Event):
         heapq.heappush(self.events_queue, new_event)

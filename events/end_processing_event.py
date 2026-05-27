@@ -20,7 +20,8 @@ class EndProcessingEvent(Event):
                 location_point_id=current_point,
                 event_code=EventCode.START_PROCESSING,
                 event_time=self.event_time,
-                source_id=next_source_id
+                source_id=next_source_id,
+                reserved_channel=True
             )
             simulation.add_event(new_event)
 

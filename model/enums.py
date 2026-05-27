@@ -1,8 +1,8 @@
 from enum import Enum
 
 class EventCode(Enum):
-    APPEARANCE = 1
-    DETECTION = 2
-    WAITING_IN_QUEUE = 3
-    START_PROCESSING = 4
-    END_PROCESSING = 5
+    DETECTION = 1
+    WAITING_IN_QUEUE = 2
+    START_PROCESSING = 3
+    END_PROCESSING = 4
+    EXPIRED_DATA_DROPPED = 5

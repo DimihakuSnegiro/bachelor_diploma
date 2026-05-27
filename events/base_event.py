@@ -16,13 +16,15 @@ class Event(ABC):
         location_point_id: int,
         event_code: EventCode,
         event_time: datetime,
-        source_id: Optional[int] = None
+        source_id: Optional[int] = None,
+        reserved_channel: bool = False
     ):
         self.event_info = event_info
         self.location_point_id = location_point_id
         self.event_code = event_code
         self.event_time = event_time
         self.source_id = source_id
+        self.reserved_channel = reserved_channel
         Event.event_count += 1
         self.order = Event.event_count
 

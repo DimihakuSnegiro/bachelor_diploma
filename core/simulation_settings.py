@@ -13,3 +13,4 @@ class SimulationConfig:
     points: Dict[int, ProcessingPoint]
     paths: Dict[int, List[int]]
     groups: Dict[int, Group]
+    process_expired_data: bool = True
