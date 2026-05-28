@@ -5,7 +5,7 @@ from .event_factory import EventFactory
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from core.simulation import SimulationEngine
+    from core.simulation_engine import SimulationEngine
 
 class DetectionEvent(Event):
     def make_event(self, simulation: 'SimulationEngine'):

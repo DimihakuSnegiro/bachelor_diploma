@@ -1,7 +1,9 @@
 from datetime import datetime
 
-from core.simulation import SimulationEngine, SimulationHistory
+from core.simulation_engine import SimulationEngine
+from core.event_log import SimulationHistory
 from core.simulation_settings import SimulationConfig
+from db.postgres_writer import PostgresEventWriter
 
 from model.processing_point import ProcessingPoint
 from model.group import Group
@@ -10,7 +12,6 @@ from model.sensor import Sensor
 
 start_time = datetime(2026, 5, 6, 16, 10, 0)
 end_time = datetime(2026, 5, 6, 18, 10, 0)
-process_expired_data = True
 
 groups = {
     1: Group(
@@ -79,14 +80,10 @@ simulation_config = SimulationConfig(
     points=points,
     paths=paths,
     groups=groups,
-    process_expired_data=process_expired_data
+    process_expired_data=True
 )
 
-history = SimulationHistory()
-
-engine = SimulationEngine(
-    settings=simulation_config,
-    event_history=history
-)
-
-engine.run_simulation()
+with PostgresEventWriter() as writer:
+    history = SimulationHistory(writer=writer)
+    engine = SimulationEngine(settings=simulation_config, event_history=history)
+    engine.run_simulation()

@@ -1,15 +1,9 @@
 from datetime import datetime
-import sys
-import types
 
 import pytest
 
-fake_db_module = types.ModuleType("db.add_events")
-captured_events = []
-fake_db_module.add_events = lambda data: captured_events.extend(data)
-sys.modules["db.add_events"] = fake_db_module
-
-from core.simulation import SimulationEngine, SimulationHistory
+from core.simulation_engine import SimulationEngine
+from core.event_log import SimulationHistory
 from core.simulation_settings import SimulationConfig
 from events.base_event import Event
 from model.group import Group
@@ -25,18 +19,26 @@ END_PROCESSING = EventCode.END_PROCESSING.value
 EXPIRED_DATA_DROPPED = EventCode.EXPIRED_DATA_DROPPED.value
 
 
+class MockWriter:
+    def __init__(self):
+        self.events = []
+
+    def write(self, events):
+        self.events.extend(events)
+
+
 @pytest.fixture(autouse=True)
-def reset_simulation_state():
-    captured_events.clear()
+def reset_event_counter():
     Event.event_count = 0
     yield
-    captured_events.clear()
+    Event.event_count = 0
 
 
 def run_simulation(config: SimulationConfig):
-    engine = SimulationEngine(config, SimulationHistory(batch_size=100_000))
+    writer = MockWriter()
+    engine = SimulationEngine(config, SimulationHistory(writer=writer, batch_size=100_000))
     engine.run_simulation()
-    return list(captured_events)
+    return list(writer.events)
 
 
 def event_key(event):
@@ -338,6 +340,206 @@ def test_expired_data_is_dropped_and_logged_when_processing_disabled():
     assert ("00:02", EXPIRED_DATA_DROPPED, 3, 2, 1) in events
     assert ("00:02", START_PROCESSING, 3, 2, 1) not in events
     assert ("00:07", END_PROCESSING, 3, 2, 1) not in events
+
+
+def test_two_channel_point_processes_first_two_tasks_in_parallel():
+    start = datetime(2026, 1, 1, 0, 0, 0)
+    config = SimulationConfig(
+        start=start,
+        end=datetime(2026, 1, 1, 0, 10, 0),
+        sensors={
+            1: Sensor(
+                sensor_id=1,
+                start_detection=start,
+                distribution_id=1,
+                expected_value=1.0,
+                variance=0.0,
+            )
+        },
+        points={
+            2: ProcessingPoint(
+                processing_point_id=2,
+                distribution_id=1,
+                expected_value=5.0,
+                variance=0.0,
+                channels=2,
+            )
+        },
+        paths={1: [2], 2: []},
+        groups={
+            1: Group(
+                group_id=1,
+                start_object_id=1,
+                end_object_id=1,
+                distribution_id=1,
+                expected_lifetime=100.0,
+                variance_lifetime=0.0,
+            )
+        },
+    )
+
+    events = [event_key(event) for event in run_simulation(config)]
+
+    # First two tasks fill both channels without queuing
+    assert ("00:00", START_PROCESSING, 2, None, 1) in events
+    assert ("00:01", START_PROCESSING, 2, None, 2) in events
+    # Third task arrives when both channels are occupied
+    assert ("00:02", WAITING_IN_QUEUE, 2, None, 3) in events
+    # Channel 1 frees at t=5; the queued task takes it immediately
+    assert ("00:05", END_PROCESSING, 2, None, 1) in events
+    assert ("00:05", START_PROCESSING, 2, None, 3) in events
+    # Channel 2 frees at t=6
+    assert ("00:06", END_PROCESSING, 2, None, 2) in events
+
+
+def test_queued_task_expired_before_reserved_channel_is_dropped():
+    # Task B expires while waiting; when task A finishes and B gets a reserved channel,
+    # B must be logged as EXPIRED_DATA_DROPPED and the channel freed — not processed.
+    start = datetime(2026, 1, 1, 0, 0, 0)
+    config = SimulationConfig(
+        start=start,
+        end=datetime(2026, 1, 1, 0, 15, 0),
+        sensors={
+            1: Sensor(
+                sensor_id=1,
+                start_detection=start,
+                distribution_id=1,
+                expected_value=100.0,
+                variance=0.0,
+            ),
+            2: Sensor(
+                sensor_id=2,
+                start_detection=datetime(2026, 1, 1, 0, 1, 0),
+                distribution_id=1,
+                expected_value=100.0,
+                variance=0.0,
+            ),
+        },
+        points={
+            3: ProcessingPoint(
+                processing_point_id=3,
+                distribution_id=1,
+                expected_value=10.0,
+                variance=0.0,
+                channels=1,
+            )
+        },
+        paths={1: [3], 2: [3], 3: []},
+        groups={
+            1: Group(
+                group_id=1,
+                start_object_id=1,
+                end_object_id=1,
+                distribution_id=1,
+                expected_lifetime=3.0,
+                variance_lifetime=0.0,
+            )
+        },
+        process_expired_data=False,
+    )
+
+    events = [event_key(event) for event in run_simulation(config)]
+
+    # Task from sensor 1 (t=0, expires t=3): not yet expired at arrival → accepted
+    assert ("00:00", START_PROCESSING, 3, None, 1) in events
+    # Task from sensor 2 (t=1, expires t=4): channel busy → queued
+    assert ("00:01", WAITING_IN_QUEUE, 3, None, 1) in events
+    # Task 1 finishes at t=10; queued task gets reserved channel but expired (t=4 < t=10)
+    assert ("00:10", END_PROCESSING, 3, None, 1) in events
+    assert ("00:10", EXPIRED_DATA_DROPPED, 3, None, 1) in events
+    # The expired task must never enter actual processing
+    assert ("00:10", START_PROCESSING, 3, None, 1) not in events
+
+
+def test_all_channels_freed_after_tasks_complete():
+    start = datetime(2026, 1, 1, 0, 0, 0)
+    point = ProcessingPoint(
+        processing_point_id=2,
+        distribution_id=1,
+        expected_value=5.0,
+        variance=0.0,
+        channels=2,
+    )
+    config = SimulationConfig(
+        start=start,
+        end=datetime(2026, 1, 1, 0, 10, 0),
+        sensors={
+            1: Sensor(
+                sensor_id=1,
+                start_detection=start,
+                distribution_id=1,
+                expected_value=100.0,
+                variance=0.0,
+            ),
+            5: Sensor(
+                sensor_id=5,
+                start_detection=datetime(2026, 1, 1, 0, 1, 0),
+                distribution_id=1,
+                expected_value=100.0,
+                variance=0.0,
+            ),
+        },
+        points={2: point},
+        paths={1: [2], 5: [2], 2: []},
+        groups={
+            1: Group(
+                group_id=1,
+                start_object_id=1,
+                end_object_id=1,
+                distribution_id=1,
+                expected_lifetime=100.0,
+                variance_lifetime=0.0,
+            )
+        },
+    )
+
+    run_simulation(config)
+
+    assert point.busy_channels == 0
+
+
+def test_no_events_logged_past_end_time():
+    start = datetime(2026, 1, 1, 0, 0, 0)
+    end = datetime(2026, 1, 1, 0, 5, 0)
+    config = SimulationConfig(
+        start=start,
+        end=end,
+        sensors={
+            1: Sensor(
+                sensor_id=1,
+                start_detection=start,
+                distribution_id=1,
+                expected_value=1.0,
+                variance=0.0,
+            )
+        },
+        points={
+            2: ProcessingPoint(
+                processing_point_id=2,
+                distribution_id=1,
+                expected_value=10.0,
+                variance=0.0,
+                channels=1,
+            )
+        },
+        paths={1: [2], 2: []},
+        groups={
+            1: Group(
+                group_id=1,
+                start_object_id=1,
+                end_object_id=1,
+                distribution_id=1,
+                expected_lifetime=100.0,
+                variance_lifetime=0.0,
+            )
+        },
+    )
+
+    events = run_simulation(config)
+
+    for event in events:
+        action_time = event[7]
+        assert action_time <= end, f"Event at {action_time} logged after end_time {end}"
 
 
 def test_expired_data_is_processed_when_processing_enabled():

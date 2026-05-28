@@ -1,10 +1,11 @@
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Optional
 
 @dataclass
 class TaskInfo:
-    group_id: int
-    object_id: int
-    sensor_id: int
-    trigger_number: int
-    relevance_time: datetime
+    group_id: Optional[int]
+    object_id: Optional[int]
+    sensor_id: Optional[int]
+    trigger_number: Optional[int]
+    relevance_time: Optional[datetime]

@@ -1,11 +1,15 @@
+from typing import TYPE_CHECKING
+
 from .base_event import Event
-from core.simulation import SimulationEngine
 from model.enums import EventCode
 from .event_factory import EventFactory
 from utils.generate_time import generate_time
 
+if TYPE_CHECKING:
+    from core.simulation_engine import SimulationEngine
+
 class StartProcessingEvent(Event):
-    def _schedule_next_queued_task(self, simulation: SimulationEngine, processing_point):
+    def _schedule_next_queued_task(self, simulation: 'SimulationEngine', processing_point):
         next_task = processing_point.release_channel()
 
         if not next_task:
@@ -22,14 +26,14 @@ class StartProcessingEvent(Event):
         )
         simulation.add_event(new_event)
 
-    def _is_expired(self, simulation: SimulationEngine) -> bool:
+    def _is_expired(self, simulation: 'SimulationEngine') -> bool:
         return (
             not simulation.process_expired_data
             and self.event_info.relevance_time is not None
             and self.event_time > self.event_info.relevance_time
         )
 
-    def make_event(self, simulation: SimulationEngine):
+    def make_event(self, simulation: 'SimulationEngine'):
         current_point = self.location_point_id
         
         processing_point = simulation.points[current_point]

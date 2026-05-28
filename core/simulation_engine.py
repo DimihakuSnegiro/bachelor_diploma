@@ -1,28 +1,15 @@
 from datetime import datetime
-from utils.generate_time import generate_time
-from .simulation_settings import SimulationConfig
 from typing import List
+import heapq
+
+from utils.generate_time import generate_time
+from core.simulation_settings import SimulationConfig
+from core.event_log import SimulationHistory
 from events.base_event import Event
 from model.enums import EventCode
 from model.task import TaskInfo
 from events.event_factory import EventFactory
-from db.add_events import add_events
-import heapq
 
-class SimulationHistory:
-    def __init__(self, batch_size=50_000):
-        self.batch_size = batch_size
-        self.event_log: List[tuple] = []
-
-    def add_message(self, event: Event):
-        self.event_log.append(event.to_tuple())
-        if len(self.event_log) >= self.batch_size:
-            self.flush()
-
-    def flush(self):
-        if self.event_log:
-            add_events(self.event_log)
-            self.event_log = []
 
 class SimulationEngine:
     def __init__(self, settings: SimulationConfig, event_history: SimulationHistory):
@@ -36,7 +23,7 @@ class SimulationEngine:
         self.groups = settings.groups
         self.process_expired_data = settings.process_expired_data
 
-    def add_event(self, new_event: Event):
+    def add_event(self, new_event: Event) -> None:
         heapq.heappush(self.events_queue, new_event)
 
     def get_expiration_time(self, current_time: datetime, group_id: int) -> datetime:
@@ -44,7 +31,7 @@ class SimulationEngine:
         delay = generate_time(group.distribution_id, group.expected_lifetime, group.variance_lifetime)
         return current_time + delay
 
-    def run_simulation(self):
+    def run_simulation(self) -> None:
         for sensor_id, sensor in self.sensors.items():
             dummy_info = TaskInfo(
                 group_id=None,

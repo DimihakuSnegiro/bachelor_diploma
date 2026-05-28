@@ -5,7 +5,7 @@ from model.processing_point import ProcessingPoint
 from model.sensor import Sensor
 from model.group import Group
 
-@dataclass
+@dataclass(frozen=True)
 class SimulationConfig:
     start: datetime
     end: datetime
