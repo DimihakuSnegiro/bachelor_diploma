@@ -1,12 +1,7 @@
-PySide6
+PyQt5
 matplotlib
-plotly
 numpy
-scipy
-pandas
 pytest
 sqlalchemy
 psycopg
-alembic
-pydantic
 dotenv

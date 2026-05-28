@@ -10,3 +10,4 @@ class TaskInfo:
     sensor_id: Optional[int]
     trigger_number: Optional[int]
     relevance_time: Optional[datetime]
+    detection_time: Optional[datetime] = None

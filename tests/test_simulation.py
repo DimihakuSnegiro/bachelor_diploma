@@ -48,11 +48,12 @@ def event_key(event):
         _object_id,
         _sensor_id,
         trigger_number,
+        _detection_time,
+        _relevance_time,
         source_id,
         location_point_id,
         action_id,
         action_time,
-        _relevance_time,
     ) = event
     return (
         action_time.strftime("%H:%M"),
@@ -69,11 +70,12 @@ def event_key_with_sensor(event):
         _object_id,
         sensor_id,
         trigger_number,
+        _detection_time,
+        _relevance_time,
         source_id,
         location_point_id,
         action_id,
         action_time,
-        _relevance_time,
     ) = event
     return (
         action_time.strftime("%H:%M"),
@@ -248,7 +250,7 @@ def test_queued_task_keeps_fifo_priority_when_arrival_matches_completion():
     events = [
         event_key_with_sensor(event)
         for event in run_simulation(config)
-        if event[5] == 3 and event[6] in {WAITING_IN_QUEUE, START_PROCESSING, END_PROCESSING}
+        if event[7] == 3 and event[8] in {WAITING_IN_QUEUE, START_PROCESSING, END_PROCESSING}
     ]
 
     assert events == [
@@ -471,7 +473,7 @@ def test_no_events_logged_past_end_time():
     events = run_simulation(config)
 
     for event in events:
-        action_time = event[7]
+        action_time = event[9]
         assert action_time <= end, f"Event at {action_time} logged after end_time {end}"
 
 

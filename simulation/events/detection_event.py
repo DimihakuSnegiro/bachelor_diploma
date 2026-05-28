@@ -27,7 +27,8 @@ class DetectionEvent(Event):
             object_id=object_id,
             sensor_id=sensor_id,
             trigger_number=trigger_number,
-            relevance_time=relevance_time
+            relevance_time=relevance_time,
+            detection_time=self.event_time
         )
         self.event_info = task_info
 

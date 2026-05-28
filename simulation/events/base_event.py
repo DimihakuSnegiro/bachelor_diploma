@@ -47,11 +47,12 @@ class Event(ABC):
             self.event_info.object_id,
             self.event_info.sensor_id,
             self.event_info.trigger_number,
+            self.event_info.detection_time,
+            self.event_info.relevance_time,
             self.source_id,
             self.location_point_id,
             self.event_code.value,
             self.event_time,
-            self.event_info.relevance_time
         )
 
     @abstractmethod
