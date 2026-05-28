@@ -10,6 +10,7 @@ from domain.group import Group
 from domain.enums import EventCode
 from domain.processing_point import ProcessingPoint
 from domain.sensor import Sensor
+from utils.distributions import DeterministicDistribution
 
 
 DETECTION = EventCode.DETECTION.value
@@ -88,18 +89,14 @@ def test_sensor_detects_object_from_groups_and_counts_triggers():
     sensor = Sensor(
         sensor_id=1,
         start_detection=datetime(2026, 1, 1, 0, 0, 0),
-        distribution_id=1,
-        expected_value=1.0,
-        variance=0.0,
+        distribution=DeterministicDistribution(value=1.0),
     )
     groups = {
         7: Group(
             group_id=7,
             start_object_id=42,
             end_object_id=42,
-            distribution_id=1,
-            expected_lifetime=10.0,
-            variance_lifetime=0.0,
+            distribution=DeterministicDistribution(value=10.0),
         )
     }
 
@@ -119,17 +116,13 @@ def test_single_channel_deterministic_queue_processes_in_fifo_order():
             1: Sensor(
                 sensor_id=1,
                 start_detection=start,
-                distribution_id=1,
-                expected_value=2.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=2.0),
             )
         },
         points={
             2: ProcessingPoint(
                 processing_point_id=2,
-                distribution_id=1,
-                expected_value=5.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=5.0),
                 channels=1,
             )
         },
@@ -139,9 +132,7 @@ def test_single_channel_deterministic_queue_processes_in_fifo_order():
                 group_id=1,
                 start_object_id=1,
                 end_object_id=1,
-                distribution_id=1,
-                expected_lifetime=100.0,
-                variance_lifetime=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             )
         },
     )
@@ -172,31 +163,23 @@ def test_processing_route_preserves_source_id_between_points():
             1: Sensor(
                 sensor_id=1,
                 start_detection=start,
-                distribution_id=1,
-                expected_value=10.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=10.0),
             )
         },
         points={
             2: ProcessingPoint(
                 processing_point_id=2,
-                distribution_id=1,
-                expected_value=3.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=3.0),
                 channels=1,
             ),
             3: ProcessingPoint(
                 processing_point_id=3,
-                distribution_id=1,
-                expected_value=2.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=2.0),
                 channels=1,
             ),
             4: ProcessingPoint(
                 processing_point_id=4,
-                distribution_id=1,
-                expected_value=1.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=1.0),
                 channels=1,
             ),
         },
@@ -206,9 +189,7 @@ def test_processing_route_preserves_source_id_between_points():
                 group_id=1,
                 start_object_id=1,
                 end_object_id=1,
-                distribution_id=1,
-                expected_lifetime=100.0,
-                variance_lifetime=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             )
         },
     )
@@ -233,31 +214,23 @@ def test_queued_task_keeps_fifo_priority_when_arrival_matches_completion():
             1: Sensor(
                 sensor_id=1,
                 start_detection=start,
-                distribution_id=1,
-                expected_value=100.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             ),
             5: Sensor(
                 sensor_id=5,
                 start_detection=datetime(2026, 1, 1, 0, 1, 0),
-                distribution_id=1,
-                expected_value=100.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             ),
         },
         points={
             2: ProcessingPoint(
                 processing_point_id=2,
-                distribution_id=1,
-                expected_value=5.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=5.0),
                 channels=1,
             ),
             3: ProcessingPoint(
                 processing_point_id=3,
-                distribution_id=1,
-                expected_value=5.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=5.0),
                 channels=1,
             ),
         },
@@ -267,9 +240,7 @@ def test_queued_task_keeps_fifo_priority_when_arrival_matches_completion():
                 group_id=1,
                 start_object_id=1,
                 end_object_id=1,
-                distribution_id=1,
-                expected_lifetime=100.0,
-                variance_lifetime=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             )
         },
     )
@@ -300,24 +271,18 @@ def test_expired_data_is_dropped_and_logged_when_processing_disabled():
             1: Sensor(
                 sensor_id=1,
                 start_detection=start,
-                distribution_id=1,
-                expected_value=100.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             )
         },
         points={
             2: ProcessingPoint(
                 processing_point_id=2,
-                distribution_id=1,
-                expected_value=2.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=2.0),
                 channels=1,
             ),
             3: ProcessingPoint(
                 processing_point_id=3,
-                distribution_id=1,
-                expected_value=5.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=5.0),
                 channels=1,
             ),
         },
@@ -327,9 +292,7 @@ def test_expired_data_is_dropped_and_logged_when_processing_disabled():
                 group_id=1,
                 start_object_id=1,
                 end_object_id=1,
-                distribution_id=1,
-                expected_lifetime=1.0,
-                variance_lifetime=0.0,
+                distribution=DeterministicDistribution(value=1.0),
             )
         },
         process_expired_data=False,
@@ -351,17 +314,13 @@ def test_two_channel_point_processes_first_two_tasks_in_parallel():
             1: Sensor(
                 sensor_id=1,
                 start_detection=start,
-                distribution_id=1,
-                expected_value=1.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=1.0),
             )
         },
         points={
             2: ProcessingPoint(
                 processing_point_id=2,
-                distribution_id=1,
-                expected_value=5.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=5.0),
                 channels=2,
             )
         },
@@ -371,9 +330,7 @@ def test_two_channel_point_processes_first_two_tasks_in_parallel():
                 group_id=1,
                 start_object_id=1,
                 end_object_id=1,
-                distribution_id=1,
-                expected_lifetime=100.0,
-                variance_lifetime=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             )
         },
     )
@@ -401,24 +358,18 @@ def test_queued_task_expired_before_reserved_channel_is_dropped():
             1: Sensor(
                 sensor_id=1,
                 start_detection=start,
-                distribution_id=1,
-                expected_value=100.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             ),
             2: Sensor(
                 sensor_id=2,
                 start_detection=datetime(2026, 1, 1, 0, 1, 0),
-                distribution_id=1,
-                expected_value=100.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             ),
         },
         points={
             3: ProcessingPoint(
                 processing_point_id=3,
-                distribution_id=1,
-                expected_value=10.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=10.0),
                 channels=1,
             )
         },
@@ -428,9 +379,7 @@ def test_queued_task_expired_before_reserved_channel_is_dropped():
                 group_id=1,
                 start_object_id=1,
                 end_object_id=1,
-                distribution_id=1,
-                expected_lifetime=3.0,
-                variance_lifetime=0.0,
+                distribution=DeterministicDistribution(value=3.0),
             )
         },
         process_expired_data=False,
@@ -453,9 +402,7 @@ def test_all_channels_freed_after_tasks_complete():
     start = datetime(2026, 1, 1, 0, 0, 0)
     point = ProcessingPoint(
         processing_point_id=2,
-        distribution_id=1,
-        expected_value=5.0,
-        variance=0.0,
+        distribution=DeterministicDistribution(value=5.0),
         channels=2,
     )
     config = SimulationConfig(
@@ -465,16 +412,12 @@ def test_all_channels_freed_after_tasks_complete():
             1: Sensor(
                 sensor_id=1,
                 start_detection=start,
-                distribution_id=1,
-                expected_value=100.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             ),
             5: Sensor(
                 sensor_id=5,
                 start_detection=datetime(2026, 1, 1, 0, 1, 0),
-                distribution_id=1,
-                expected_value=100.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             ),
         },
         points={2: point},
@@ -484,9 +427,7 @@ def test_all_channels_freed_after_tasks_complete():
                 group_id=1,
                 start_object_id=1,
                 end_object_id=1,
-                distribution_id=1,
-                expected_lifetime=100.0,
-                variance_lifetime=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             )
         },
     )
@@ -506,17 +447,13 @@ def test_no_events_logged_past_end_time():
             1: Sensor(
                 sensor_id=1,
                 start_detection=start,
-                distribution_id=1,
-                expected_value=1.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=1.0),
             )
         },
         points={
             2: ProcessingPoint(
                 processing_point_id=2,
-                distribution_id=1,
-                expected_value=10.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=10.0),
                 channels=1,
             )
         },
@@ -526,9 +463,7 @@ def test_no_events_logged_past_end_time():
                 group_id=1,
                 start_object_id=1,
                 end_object_id=1,
-                distribution_id=1,
-                expected_lifetime=100.0,
-                variance_lifetime=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             )
         },
     )
@@ -549,24 +484,18 @@ def test_expired_data_is_processed_when_processing_enabled():
             1: Sensor(
                 sensor_id=1,
                 start_detection=start,
-                distribution_id=1,
-                expected_value=100.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=100.0),
             )
         },
         points={
             2: ProcessingPoint(
                 processing_point_id=2,
-                distribution_id=1,
-                expected_value=2.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=2.0),
                 channels=1,
             ),
             3: ProcessingPoint(
                 processing_point_id=3,
-                distribution_id=1,
-                expected_value=5.0,
-                variance=0.0,
+                distribution=DeterministicDistribution(value=5.0),
                 channels=1,
             ),
         },
@@ -576,9 +505,7 @@ def test_expired_data_is_processed_when_processing_enabled():
                 group_id=1,
                 start_object_id=1,
                 end_object_id=1,
-                distribution_id=1,
-                expected_lifetime=1.0,
-                variance_lifetime=0.0,
+                distribution=DeterministicDistribution(value=1.0),
             )
         },
         process_expired_data=True,

@@ -2,7 +2,6 @@ from datetime import datetime
 from typing import List
 import heapq
 
-from utils.generate_time import generate_time
 from simulation.config import SimulationConfig
 from simulation.history import SimulationHistory
 from simulation.events.base_event import Event
@@ -28,8 +27,7 @@ class SimulationEngine:
 
     def get_expiration_time(self, current_time: datetime, group_id: int) -> datetime:
         group = self.groups[group_id]
-        delay = generate_time(group.distribution_id, group.expected_lifetime, group.variance_lifetime)
-        return current_time + delay
+        return current_time + group.distribution.sample()
 
     def run_simulation(self) -> None:
         for sensor_id, sensor in self.sensors.items():

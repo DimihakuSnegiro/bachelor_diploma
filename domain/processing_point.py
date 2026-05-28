@@ -2,16 +2,15 @@ from collections import deque
 from typing import Deque, Optional, Tuple
 
 from .task import TaskInfo
+from utils.distributions import Distribution
 
 
 class ProcessingPoint:
-    def __init__(self, processing_point_id: int, distribution_id: int, expected_value: float, variance: float, channels: int):
+    def __init__(self, processing_point_id: int, distribution: Distribution, channels: int):
         if channels < 1:
             raise ValueError(f"channels must be >= 1, got {channels}")
         self.processing_point_id = processing_point_id
-        self.distribution_id = distribution_id
-        self.expected_value = expected_value
-        self.variance = variance
+        self.distribution = distribution
         self.channels = channels
         self.busy_channels = 0
         self.queue: Deque[Tuple[TaskInfo, Optional[int]]] = deque()

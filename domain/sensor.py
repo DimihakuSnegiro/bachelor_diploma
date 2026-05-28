@@ -3,17 +3,15 @@ from datetime import datetime
 from typing import Dict, Optional, Tuple
 
 from domain.group import Group
-from utils.generate_time import generate_time
+from utils.distributions import Distribution
 
 
 class Sensor:
-    def __init__(self, sensor_id: int, start_detection: datetime, distribution_id: int, expected_value: float, variance: float):
+    def __init__(self, sensor_id: int, start_detection: datetime, distribution: Distribution):
         self.sensor_id = sensor_id
         self.start_detection = start_detection
         self.last_detection = start_detection
-        self.distribution_id = distribution_id
-        self.expected_value = expected_value
-        self.variance = variance
+        self.distribution = distribution
         self.trigger_count = 0
 
     def detect(self, groups: Dict[int, Group]) -> Tuple[Optional[int], Optional[int]]:
@@ -28,6 +26,5 @@ class Sensor:
         return self.trigger_count
 
     def get_next_trigger(self):
-        delay = generate_time(self.distribution_id, self.expected_value, self.variance)
-        self.last_detection = self.last_detection + delay
+        self.last_detection = self.last_detection + self.distribution.sample()
         return self.last_detection

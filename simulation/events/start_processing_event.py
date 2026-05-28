@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING
 from .base_event import Event
 from .event_factory import EventFactory
 from domain.enums import EventCode
-from utils.generate_time import generate_time
 
 if TYPE_CHECKING:
     from simulation.engine import SimulationEngine
@@ -42,16 +41,11 @@ class StartProcessingEvent(Event):
             return
 
         if self.reserved_channel or processing_point.enter(task_info, self.source_id):
-            processing_delay = generate_time(
-                processing_point.distribution_id,
-                processing_point.expected_value,
-                processing_point.variance
-            )
             simulation.add_event(EventFactory.create_event(
                 event_info=task_info,
                 location_point_id=self.location_point_id,
                 event_code=EventCode.END_PROCESSING,
-                event_time=self.event_time + processing_delay,
+                event_time=self.event_time + processing_point.distribution.sample(),
                 source_id=self.source_id
             ))
         else:

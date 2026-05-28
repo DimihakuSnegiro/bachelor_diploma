@@ -8,6 +8,7 @@ from db.postgres_writer import PostgresEventWriter
 from domain.processing_point import ProcessingPoint
 from domain.group import Group
 from domain.sensor import Sensor
+from utils.distributions import DeterministicDistribution
 
 
 start_time = datetime(2026, 5, 6, 16, 10, 0)
@@ -18,17 +19,13 @@ groups = {
         group_id=1,
         start_object_id=1,
         end_object_id=5,
-        distribution_id=1,
-        expected_lifetime=30.0,
-        variance_lifetime=5.0
+        distribution=DeterministicDistribution(value=30.0),
     ),
     2: Group(
         group_id=2,
         start_object_id=6,
         end_object_id=10,
-        distribution_id=1,
-        expected_lifetime=45.0,
-        variance_lifetime=10.0
+        distribution=DeterministicDistribution(value=45.0),
     )
 }
 
@@ -43,33 +40,25 @@ sensors = {
     1: Sensor(
         sensor_id=1,
         start_detection=start_time,
-        distribution_id=1,
-        expected_value=5.0,
-        variance=1.0
+        distribution=DeterministicDistribution(value=5.0),
     )
 }
 
 points = {
     2: ProcessingPoint(
         processing_point_id=2,
-        distribution_id=1,
-        expected_value=3.0,
-        variance=1.0,
-        channels=1
+        distribution=DeterministicDistribution(value=3.0),
+        channels=1,
     ),
     3: ProcessingPoint(
         processing_point_id=3,
-        distribution_id=1,
-        expected_value=4.0,
-        variance=1.0,
-        channels=1
+        distribution=DeterministicDistribution(value=4.0),
+        channels=1,
     ),
     4: ProcessingPoint(
         processing_point_id=4,
-        distribution_id=1,
-        expected_value=2.0,
-        variance=1.0,
-        channels=1
+        distribution=DeterministicDistribution(value=2.0),
+        channels=1,
     )
 }
 
