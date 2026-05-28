@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class EventCode(Enum):
     DETECTION = 1
     WAITING_IN_QUEUE = 2

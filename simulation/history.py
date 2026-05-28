@@ -1,7 +1,7 @@
 from typing import List
 
-from events.base_event import Event
-from core.interfaces import EventWriter
+from simulation.events.base_event import Event
+from simulation.interfaces import EventWriter
 
 
 class SimulationHistory:

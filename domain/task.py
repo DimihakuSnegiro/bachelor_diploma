@@ -2,7 +2,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 
-@dataclass
+
+@dataclass(frozen=True)
 class TaskInfo:
     group_id: Optional[int]
     object_id: Optional[int]

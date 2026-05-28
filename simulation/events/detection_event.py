@@ -1,11 +1,13 @@
-from .base_event import Event
-from model.enums import EventCode
-from model.task import TaskInfo
-from .event_factory import EventFactory
 from typing import TYPE_CHECKING
 
+from .base_event import Event
+from .event_factory import EventFactory
+from domain.enums import EventCode
+from domain.task import TaskInfo
+
 if TYPE_CHECKING:
-    from core.simulation_engine import SimulationEngine
+    from simulation.engine import SimulationEngine
+
 
 class DetectionEvent(Event):
     def make_event(self, simulation: 'SimulationEngine'):
@@ -18,7 +20,6 @@ class DetectionEvent(Event):
             return
 
         trigger_number = sensor.get_trigger_count()
-
         relevance_time = simulation.get_expiration_time(self.event_time, group_id)
 
         task_info = TaskInfo(
@@ -32,22 +33,18 @@ class DetectionEvent(Event):
 
         next_points = simulation.paths.get(sensor_id, [])
         for point in next_points:
-            new_event = EventFactory.create_event(
+            simulation.add_event(EventFactory.create_event(
                 event_info=task_info,
                 location_point_id=point,
                 event_code=EventCode.START_PROCESSING,
                 event_time=self.event_time,
                 source_id=None
-            )
-            simulation.add_event(new_event)
+            ))
 
         next_trigger_time = sensor.get_next_trigger()
         dummy_info = TaskInfo(
-            group_id=None,
-            object_id=None,
-            sensor_id=None,
-            trigger_number=None,
-            relevance_time=None
+            group_id=None, object_id=None, sensor_id=None,
+            trigger_number=None, relevance_time=None
         )
         simulation.add_event(EventFactory.create_event(
             event_info=dummy_info,

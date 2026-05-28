@@ -1,9 +1,10 @@
 import random
 from datetime import datetime
-from typing import Dict
-from typing import Optional, Tuple
-from model.group import Group
+from typing import Dict, Optional, Tuple
+
+from domain.group import Group
 from utils.generate_time import generate_time
+
 
 class Sensor:
     def __init__(self, sensor_id: int, start_detection: datetime, distribution_id: int, expected_value: float, variance: float):
@@ -18,7 +19,6 @@ class Sensor:
     def detect(self, groups: Dict[int, Group]) -> Tuple[Optional[int], Optional[int]]:
         if not groups:
             return None, None
-
         self.trigger_count += 1
         group = random.choice(list(groups.values()))
         object_id = random.randint(group.start_object_id, group.end_object_id)

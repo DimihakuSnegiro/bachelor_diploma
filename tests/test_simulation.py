@@ -2,14 +2,14 @@ from datetime import datetime
 
 import pytest
 
-from core.simulation_engine import SimulationEngine
-from core.event_log import SimulationHistory
-from core.simulation_settings import SimulationConfig
-from events.base_event import Event
-from model.group import Group
-from model.enums import EventCode
-from model.processing_point import ProcessingPoint
-from model.sensor import Sensor
+from simulation.engine import SimulationEngine
+from simulation.history import SimulationHistory
+from simulation.config import SimulationConfig
+from simulation.events.base_event import Event
+from domain.group import Group
+from domain.enums import EventCode
+from domain.processing_point import ProcessingPoint
+from domain.sensor import Sensor
 
 
 DETECTION = EventCode.DETECTION.value
@@ -393,8 +393,6 @@ def test_two_channel_point_processes_first_two_tasks_in_parallel():
 
 
 def test_queued_task_expired_before_reserved_channel_is_dropped():
-    # Task B expires while waiting; when task A finishes and B gets a reserved channel,
-    # B must be logged as EXPIRED_DATA_DROPPED and the channel freed — not processed.
     start = datetime(2026, 1, 1, 0, 0, 0)
     config = SimulationConfig(
         start=start,

@@ -1,13 +1,13 @@
 from datetime import datetime
 
-from core.simulation_engine import SimulationEngine
-from core.event_log import SimulationHistory
-from core.simulation_settings import SimulationConfig
+from simulation.engine import SimulationEngine
+from simulation.history import SimulationHistory
+from simulation.config import SimulationConfig
 from db.postgres_writer import PostgresEventWriter
 
-from model.processing_point import ProcessingPoint
-from model.group import Group
-from model.sensor import Sensor
+from domain.processing_point import ProcessingPoint
+from domain.group import Group
+from domain.sensor import Sensor
 
 
 start_time = datetime(2026, 5, 6, 16, 10, 0)

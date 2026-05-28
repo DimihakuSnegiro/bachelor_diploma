@@ -3,12 +3,12 @@ from typing import List
 import heapq
 
 from utils.generate_time import generate_time
-from core.simulation_settings import SimulationConfig
-from core.event_log import SimulationHistory
-from events.base_event import Event
-from model.enums import EventCode
-from model.task import TaskInfo
-from events.event_factory import EventFactory
+from simulation.config import SimulationConfig
+from simulation.history import SimulationHistory
+from simulation.events.base_event import Event
+from simulation.events.event_factory import EventFactory
+from domain.enums import EventCode
+from domain.task import TaskInfo
 
 
 class SimulationEngine:
@@ -34,19 +34,15 @@ class SimulationEngine:
     def run_simulation(self) -> None:
         for sensor_id, sensor in self.sensors.items():
             dummy_info = TaskInfo(
-                group_id=None,
-                object_id=None,
-                sensor_id=None,
-                trigger_number=None,
-                relevance_time=None
+                group_id=None, object_id=None, sensor_id=None,
+                trigger_number=None, relevance_time=None
             )
-            new_event = EventFactory.create_event(
+            self.add_event(EventFactory.create_event(
                 event_info=dummy_info,
                 location_point_id=sensor_id,
                 event_code=EventCode.DETECTION,
                 event_time=sensor.start_detection
-            )
-            self.add_event(new_event)
+            ))
 
         while self.events_queue:
             current_event = heapq.heappop(self.events_queue)

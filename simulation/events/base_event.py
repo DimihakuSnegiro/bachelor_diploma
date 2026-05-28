@@ -1,11 +1,13 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
-from model.task import TaskInfo
-from model.enums import EventCode
 from typing import TYPE_CHECKING, Optional
 
+from domain.task import TaskInfo
+from domain.enums import EventCode
+
 if TYPE_CHECKING:
-    from core.simulation import SimulationEngine
+    from simulation.engine import SimulationEngine
+
 
 class Event(ABC):
     event_count = 0
