@@ -178,7 +178,6 @@ class ConfigWriter:
 
 
 def write_config(config: SimulationConfig) -> None:
-    """Convenience function: create engine, write config, commit."""
     engine = create_engine(get_database_url())
     with Session(engine) as session:
         writer = ConfigWriter(session)

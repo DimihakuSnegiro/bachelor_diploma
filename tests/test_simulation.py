@@ -339,15 +339,11 @@ def test_two_channel_point_processes_first_two_tasks_in_parallel():
 
     events = [event_key(event) for event in run_simulation(config)]
 
-    # First two tasks fill both channels without queuing
     assert ("00:00", START_PROCESSING, 2, None, 1) in events
     assert ("00:01", START_PROCESSING, 2, None, 2) in events
-    # Third task arrives when both channels are occupied
     assert ("00:02", WAITING_IN_QUEUE, 2, None, 3) in events
-    # Channel 1 frees at t=5; the queued task takes it immediately
     assert ("00:05", END_PROCESSING, 2, None, 1) in events
     assert ("00:05", START_PROCESSING, 2, None, 3) in events
-    # Channel 2 frees at t=6
     assert ("00:06", END_PROCESSING, 2, None, 2) in events
 
 
@@ -389,14 +385,10 @@ def test_queued_task_expired_before_reserved_channel_is_dropped():
 
     events = [event_key(event) for event in run_simulation(config)]
 
-    # Task from sensor 1 (t=0, expires t=3): not yet expired at arrival → accepted
     assert ("00:00", START_PROCESSING, 3, None, 1) in events
-    # Task from sensor 2 (t=1, expires t=4): channel busy → queued
     assert ("00:01", WAITING_IN_QUEUE, 3, None, 1) in events
-    # Task 1 finishes at t=10; queued task gets reserved channel but expired (t=4 < t=10)
     assert ("00:10", END_PROCESSING, 3, None, 1) in events
     assert ("00:10", EXPIRED_DATA_DROPPED, 3, None, 1) in events
-    # The expired task must never enter actual processing
     assert ("00:10", START_PROCESSING, 3, None, 1) not in events
 
 

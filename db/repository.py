@@ -29,10 +29,6 @@ from utils.distributions import (
 )
 
 
-# ---------------------------------------------------------------------------
-# Вспомогательные функции
-# ---------------------------------------------------------------------------
-
 def _build_distribution(name: str, mean: float, variance: float) -> DistributionBase:
     if name == "deterministic":
         return DeterministicDistribution(value=mean)
@@ -45,12 +41,15 @@ def _build_distribution(name: str, mean: float, variance: float) -> Distribution
     raise ValueError(f"Unknown distribution name: '{name}'")
 
 
-# ---------------------------------------------------------------------------
-# Distributions
-# ---------------------------------------------------------------------------
-
 def get_all_distributions(session: Session) -> list[Distribution]:
     return session.execute(select(Distribution)).scalars().all()
+
+
+def add_distribution(session: Session, distribution_name: str) -> Distribution:
+    distribution = Distribution(distribution_name=distribution_name)
+    session.add(distribution)
+    session.flush()
+    return distribution
 
 
 def get_distribution_by_name(session: Session, name: str) -> Optional[Distribution]:
@@ -59,20 +58,40 @@ def get_distribution_by_name(session: Session, name: str) -> Optional[Distributi
     ).scalar_one_or_none()
 
 
-# ---------------------------------------------------------------------------
-# Action codes
-# ---------------------------------------------------------------------------
+def delete_distribution(session: Session, distribution_id: int) -> None:
+    session.execute(
+        delete(Distribution).where(Distribution.distribution_id == distribution_id)
+    )
+
 
 def get_all_action_codes(session: Session) -> list[ActionCode]:
     return session.execute(select(ActionCode)).scalars().all()
 
 
-# ---------------------------------------------------------------------------
-# Nodes
-# ---------------------------------------------------------------------------
+def add_action_code(
+    session: Session,
+    action_name: str,
+    action_id: Optional[int] = None,
+) -> ActionCode:
+    action_code = ActionCode(action_id=action_id, action_name=action_name)
+    session.add(action_code)
+    session.flush()
+    return action_code
+
+
+def delete_action_code(session: Session, action_id: int) -> None:
+    session.execute(delete(ActionCode).where(ActionCode.action_id == action_id))
+
 
 def get_all_nodes(session: Session) -> list[Node]:
     return session.execute(select(Node)).scalars().all()
+
+
+def add_node(session: Session, node_type: str, node_id: Optional[int] = None) -> Node:
+    node = Node(node_id=node_id, node_type=node_type)
+    session.add(node)
+    session.flush()
+    return node
 
 
 def get_node_by_id(session: Session, node_id: int) -> Optional[Node]:
@@ -80,13 +99,29 @@ def get_node_by_id(session: Session, node_id: int) -> Optional[Node]:
 
 
 def delete_node(session: Session, node_id: int) -> None:
-    """Удаляет узел; связанные sensors/processing_points/paths удаляются каскадно."""
     session.execute(delete(Node).where(Node.node_id == node_id))
 
 
-# ---------------------------------------------------------------------------
-# Sensors
-# ---------------------------------------------------------------------------
+def add_sensor(
+    session: Session,
+    sensor_name: str,
+    distribution_id: int,
+    intensity: float,
+    variance: float,
+    sensor_id: Optional[int] = None,
+) -> SensorModel:
+    node = add_node(session, node_type="sensor", node_id=sensor_id)
+    sensor = SensorModel(
+        sensor_id=node.node_id,
+        sensor_name=sensor_name,
+        distribution_id=distribution_id,
+        intensity=intensity,
+        variance=variance,
+    )
+    session.add(sensor)
+    session.flush()
+    return sensor
+
 
 def get_all_sensors(session: Session) -> list[SensorModel]:
     return session.execute(select(SensorModel)).scalars().all()
@@ -116,12 +151,35 @@ def update_sensor(
 
 
 def delete_sensor(session: Session, sensor_id: int) -> None:
+    session.execute(
+        delete(Path).where((Path.source_id == sensor_id) | (Path.target_id == sensor_id))
+    )
     session.execute(delete(SensorModel).where(SensorModel.sensor_id == sensor_id))
+    session.execute(delete(Node).where(Node.node_id == sensor_id))
 
 
-# ---------------------------------------------------------------------------
-# Processing points
-# ---------------------------------------------------------------------------
+def add_processing_point(
+    session: Session,
+    point_name: str,
+    distribution_id: int,
+    expected_value: float,
+    variance: float,
+    channels: int,
+    point_id: Optional[int] = None,
+) -> ProcessingPointModel:
+    node = add_node(session, node_type="processing_point", node_id=point_id)
+    point = ProcessingPointModel(
+        point_id=node.node_id,
+        point_name=point_name,
+        distribution_id=distribution_id,
+        expected_value=expected_value,
+        variance=variance,
+        channels=channels,
+    )
+    session.add(point)
+    session.flush()
+    return point
+
 
 def get_all_processing_points(session: Session) -> list[ProcessingPointModel]:
     return session.execute(select(ProcessingPointModel)).scalars().all()
@@ -153,12 +211,19 @@ def update_processing_point(
 
 
 def delete_processing_point(session: Session, point_id: int) -> None:
+    session.execute(
+        delete(Path).where((Path.source_id == point_id) | (Path.target_id == point_id))
+    )
     session.execute(delete(ProcessingPointModel).where(ProcessingPointModel.point_id == point_id))
+    session.execute(delete(Node).where(Node.node_id == point_id))
 
 
-# ---------------------------------------------------------------------------
-# Paths
-# ---------------------------------------------------------------------------
+def add_path(session: Session, source_id: int, target_id: int) -> Path:
+    path = Path(source_id=source_id, target_id=target_id)
+    session.add(path)
+    session.flush()
+    return path
+
 
 def get_all_paths(session: Session) -> list[Path]:
     return session.execute(select(Path)).scalars().all()
@@ -171,7 +236,6 @@ def get_paths_from(session: Session, source_id: int) -> list[Path]:
 
 
 def update_paths(session: Session, source_id: int, new_targets: list[int]) -> None:
-    """Заменяет все пути из source_id на новый список целей."""
     session.execute(delete(Path).where(Path.source_id == source_id))
     session.flush()
     session.add_all([Path(source_id=source_id, target_id=t) for t in new_targets])
@@ -181,9 +245,33 @@ def delete_paths_from(session: Session, source_id: int) -> None:
     session.execute(delete(Path).where(Path.source_id == source_id))
 
 
-# ---------------------------------------------------------------------------
-# Groups
-# ---------------------------------------------------------------------------
+def delete_path(session: Session, path_id: int) -> None:
+    session.execute(delete(Path).where(Path.path_id == path_id))
+
+
+def add_group(
+    session: Session,
+    group_name: str,
+    lifetime_info_distribution: int,
+    lifetime_info_mean: float,
+    lifetime_info_variance: float,
+    start_object_id: Optional[int] = None,
+    end_object_id: Optional[int] = None,
+    group_id: Optional[int] = None,
+) -> GroupObject:
+    group = GroupObject(
+        group_id=group_id,
+        group_name=group_name,
+        start_object_id=start_object_id,
+        end_object_id=end_object_id,
+        lifetime_info_distribution=lifetime_info_distribution,
+        lifetime_info_mean=lifetime_info_mean,
+        lifetime_info_variance=lifetime_info_variance,
+    )
+    session.add(group)
+    session.flush()
+    return group
+
 
 def get_all_groups(session: Session) -> list[GroupObject]:
     return session.execute(select(GroupObject)).scalars().all()
@@ -216,26 +304,17 @@ def delete_group(session: Session, group_id: int) -> None:
     session.execute(delete(GroupObject).where(GroupObject.group_id == group_id))
 
 
-# ---------------------------------------------------------------------------
-# Загрузка SimulationConfig из БД
-# ---------------------------------------------------------------------------
-
 def load_simulation_config(
     session: Session,
     start: datetime,
     end: datetime,
     process_expired_data: bool = True,
 ) -> SimulationConfig:
-    """
-    Собирает SimulationConfig из данных в БД.
-    start / end / process_expired_data задаются явно, так как не хранятся в БД.
-    """
     dist_map: dict[int, Distribution] = {
         d.distribution_id: d
         for d in session.execute(select(Distribution)).scalars().all()
     }
 
-    # Sensors
     sensors: dict[int, Sensor] = {}
     for row in session.execute(select(SensorModel)).scalars().all():
         dist_row = dist_map[row.distribution_id]
@@ -246,7 +325,6 @@ def load_simulation_config(
             distribution=dist,
         )
 
-    # Processing points
     points: dict[int, ProcessingPoint] = {}
     for row in session.execute(select(ProcessingPointModel)).scalars().all():
         dist_row = dist_map[row.distribution_id]
@@ -257,13 +335,11 @@ def load_simulation_config(
             channels=row.channels,
         )
 
-    # Paths — строим dict[source_id -> list[target_id]]
     all_node_ids = {n.node_id for n in session.execute(select(Node)).scalars().all()}
     paths: dict[int, list[int]] = {nid: [] for nid in all_node_ids}
     for row in session.execute(select(Path)).scalars().all():
         paths[row.source_id].append(row.target_id)
 
-    # Groups
     groups: dict[int, Group] = {}
     for row in session.execute(select(GroupObject)).scalars().all():
         dist_row = dist_map[row.lifetime_info_distribution]
@@ -290,16 +366,11 @@ def load_simulation_config(
     )
 
 
-# ---------------------------------------------------------------------------
-# Convenience-функции (работают без явной сессии)
-# ---------------------------------------------------------------------------
-
 def load_config(
     start: datetime,
     end: datetime,
     process_expired_data: bool = True,
 ) -> SimulationConfig:
-    """Загружает конфиг из БД одной строкой."""
     engine = create_engine(get_database_url())
     with Session(engine) as session:
         return load_simulation_config(session, start, end, process_expired_data)

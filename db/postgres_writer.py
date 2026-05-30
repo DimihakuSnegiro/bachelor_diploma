@@ -4,11 +4,6 @@ from typing import List, Tuple
 
 from settings import DB_CONFIG
 
-# tuple layout (from base_event.to_tuple):
-# 0: group_id  1: object_id  2: sensor_id  3: trigger_number
-# 4: detection_time  5: relevance_time
-# 6: source_id  7: location_point_id  8: action_id  9: action_time
-
 _MESSAGES_QUERY = """
     INSERT INTO messages (
         group_id, object_id, sensor_id, trigger_number,
@@ -34,12 +29,10 @@ class PostgresEventWriter:
         return self
 
     def write(self, events: List[Tuple]) -> None:
-        # Отфильтровываем dummy-события (detection без реального обнаружения)
         valid = [e for e in events if e[0] is not None]
         if not valid:
             return
 
-        # Дедупликация: одна строка в messages на задачу
         seen: set = set()
         msg_data: List[Tuple] = []
         for e in valid:

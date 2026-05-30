@@ -1,7 +1,3 @@
-"""
-Тесты для db/repository.py и db/config_writer.py.
-Используется SQLite in-memory — не требует запущенного PostgreSQL.
-"""
 from datetime import datetime
 
 import pytest
@@ -11,22 +7,34 @@ from sqlalchemy.orm import Session
 from db.models import Base, Distribution, ActionCode
 from db.config_writer import ConfigWriter
 from db.repository import (
+    add_distribution,
     get_all_distributions,
     get_distribution_by_name,
+    delete_distribution,
+    add_action_code,
     get_all_action_codes,
+    delete_action_code,
+    add_node,
     get_all_nodes,
+    get_node_by_id,
+    delete_node,
+    add_sensor,
     get_all_sensors,
     get_sensor_by_id,
     update_sensor,
     delete_sensor,
+    add_processing_point,
     get_all_processing_points,
     get_processing_point_by_id,
     update_processing_point,
     delete_processing_point,
+    add_path,
     get_all_paths,
     get_paths_from,
     update_paths,
+    delete_path,
     delete_paths_from,
+    add_group,
     get_all_groups,
     get_group_by_id,
     update_group,
@@ -103,6 +111,14 @@ def _make_config() -> SimulationConfig:
 
 
 class TestDistributions:
+    def test_add_and_delete(self, seeded_session):
+        distribution = add_distribution(seeded_session, "custom")
+        assert get_distribution_by_name(seeded_session, "custom") is distribution
+
+        delete_distribution(seeded_session, distribution.distribution_id)
+        seeded_session.flush()
+        assert get_distribution_by_name(seeded_session, "custom") is None
+
     def test_get_all_returns_four(self, seeded_session):
         rows = get_all_distributions(seeded_session)
         assert len(rows) == 4
@@ -117,9 +133,27 @@ class TestDistributions:
 
 
 class TestActionCodes:
+    def test_add_and_delete(self, seeded_session):
+        action_code = add_action_code(seeded_session, "custom_action", action_id=6)
+        assert action_code in get_all_action_codes(seeded_session)
+
+        delete_action_code(seeded_session, action_code.action_id)
+        seeded_session.flush()
+        assert action_code not in get_all_action_codes(seeded_session)
+
     def test_get_all_returns_five(self, seeded_session):
         rows = get_all_action_codes(seeded_session)
         assert len(rows) == 5
+
+
+class TestNodeCRUD:
+    def test_add_and_delete(self, seeded_session):
+        node = add_node(seeded_session, node_type="custom")
+        assert get_node_by_id(seeded_session, node.node_id) is node
+
+        delete_node(seeded_session, node.node_id)
+        seeded_session.flush()
+        assert get_node_by_id(seeded_session, node.node_id) is None
 
 
 class TestConfigWriter:
@@ -175,6 +209,17 @@ class TestSensorCRUD:
     def test_get_by_id(self):
         assert get_sensor_by_id(self.s, 1) is not None
 
+    def test_add_creates_sensor_node(self):
+        sensor = add_sensor(
+            self.s,
+            sensor_name="new_sensor",
+            distribution_id=1,
+            intensity=4.0,
+            variance=0.0,
+        )
+        assert get_sensor_by_id(self.s, sensor.sensor_id) is sensor
+        assert get_node_by_id(self.s, sensor.sensor_id).node_type == "sensor"
+
     def test_get_by_id_missing(self):
         assert get_sensor_by_id(self.s, 999) is None
 
@@ -202,6 +247,8 @@ class TestSensorCRUD:
         delete_sensor(self.s, 1)
         self.s.flush()
         assert get_sensor_by_id(self.s, 1) is None
+        assert get_node_by_id(self.s, 1) is None
+        assert get_paths_from(self.s, 1) == []
 
 
 class TestProcessingPointCRUD:
@@ -212,6 +259,18 @@ class TestProcessingPointCRUD:
 
     def test_get_by_id(self):
         assert get_processing_point_by_id(self.s, 2) is not None
+
+    def test_add_creates_processing_point_node(self):
+        point = add_processing_point(
+            self.s,
+            point_name="new_point",
+            distribution_id=1,
+            expected_value=7.0,
+            variance=0.0,
+            channels=2,
+        )
+        assert get_processing_point_by_id(self.s, point.point_id) is point
+        assert get_node_by_id(self.s, point.point_id).node_type == "processing_point"
 
     def test_update_channels(self):
         update_processing_point(self.s, 2, channels=3)
@@ -237,6 +296,8 @@ class TestProcessingPointCRUD:
         delete_processing_point(self.s, 2)
         self.s.flush()
         assert get_processing_point_by_id(self.s, 2) is None
+        assert get_node_by_id(self.s, 2) is None
+        assert get_paths_from(self.s, 2) == []
 
 
 class TestPathsCRUD:
@@ -249,6 +310,14 @@ class TestPathsCRUD:
         paths = get_paths_from(self.s, 1)
         assert len(paths) == 1
         assert paths[0].target_id == 2
+
+    def test_add_and_delete_one_path(self):
+        path = add_path(self.s, source_id=1, target_id=3)
+        assert path in get_paths_from(self.s, 1)
+
+        delete_path(self.s, path.path_id)
+        self.s.flush()
+        assert path not in get_paths_from(self.s, 1)
 
     def test_update_paths_replaces(self):
         update_paths(self.s, 1, [3])
@@ -275,6 +344,16 @@ class TestGroupCRUD:
 
     def test_get_by_id(self):
         assert get_group_by_id(self.s, 1) is not None
+
+    def test_add(self):
+        group = add_group(
+            self.s,
+            group_name="new_group",
+            lifetime_info_distribution=1,
+            lifetime_info_mean=45.0,
+            lifetime_info_variance=0.0,
+        )
+        assert get_group_by_id(self.s, group.group_id) is group
 
     def test_update_mean(self):
         update_group(self.s, 1, lifetime_info_mean=60.0)
@@ -345,7 +424,6 @@ class TestLoadSimulationConfig:
         assert cfg.end == END
 
     def test_config_is_runnable(self):
-        """Загруженный из БД конфиг должен успешно отработать симуляцию."""
         from simulation.engine import SimulationEngine
         from simulation.history import SimulationHistory
         from simulation.events.base_event import Event
@@ -361,14 +439,13 @@ class TestLoadSimulationConfig:
         engine.run_simulation()
 
     def test_config_reflects_updates(self):
-        """После обновления параметров load_simulation_config возвращает новые значения."""
         update_processing_point(self.s, 2, channels=5)
         self.s.flush()
         cfg = load_simulation_config(self.s, START, END)
         assert cfg.points[2].channels == 5
 
     def test_config_reflects_distribution_change(self):
-        update_sensor(self.s, 1, distribution_id=3, intensity=2.0)  # exponential
+        update_sensor(self.s, 1, distribution_id=3, intensity=2.0)
         self.s.flush()
         cfg = load_simulation_config(self.s, START, END)
         assert isinstance(cfg.sensors[1].distribution, ExponentialDistribution)
