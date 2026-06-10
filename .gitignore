@@ -3,6 +3,10 @@
 
 venv/
 env/
+.venv/
+.uv-cache/
+.uv-python/
+*.egg-info/
 .env
 
 .vscode/

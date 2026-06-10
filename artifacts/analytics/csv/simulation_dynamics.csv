@@ -1,0 +1,5 @@
+﻿interval_index;interval_start;interval_end;generated_in_interval;delivered_in_interval;delivered_relevant_in_interval;delivered_outdated_in_interval;dropped_in_interval;generated_cumulative;delivered_relevant_cumulative;delivered_outdated_cumulative;dropped_cumulative;remaining_in_system;relevant_percent;outdated_percent;remaining_percent;configured_objects;informed_objects;completeness_percent
+0;2026-05-06 16:10:00.000000;2026-05-06 16:10:30.000000;6;0;0;0;0;6;0;0;0;6;0.000000;0.000000;100.000000;40;0;0.000000
+1;2026-05-06 16:10:30.000000;2026-05-06 16:11:00.000000;1;0;0;0;0;7;0;0;0;7;0.000000;0.000000;100.000000;40;0;0.000000
+2;2026-05-06 16:11:00.000000;2026-05-06 16:11:30.000000;1;0;0;0;0;8;0;0;0;8;0.000000;0.000000;100.000000;40;0;0.000000
+3;2026-05-06 16:11:30.000000;2026-05-06 16:12:00.000000;1;1;1;0;0;9;1;0;0;8;11.111111;0.000000;88.888889;40;1;2.500000

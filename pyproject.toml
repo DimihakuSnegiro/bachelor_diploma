@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "information-quality-simulation"
+version = "0.1.0"
+description = "Имитационная модель измерения качества информационных процессов"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6",
+    "matplotlib",
+    "plotly",
+    "numpy",
+    "scipy",
+    "pandas",
+    "sqlalchemy",
+    "psycopg2-binary",
+    "alembic",
+    "pydantic",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.gui-scripts]
+information-quality-simulation = "gui.app:run_app"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["settings"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

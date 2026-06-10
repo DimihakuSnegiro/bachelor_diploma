@@ -9,9 +9,19 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "${POSTGRES_PORT}:5432"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init/ddl.sql:/docker-entrypoint-initdb.d/ddl.sql:ro
+      - ./init/ddl.sql:/docker-entrypoint-initdb.d/01_ddl.sql:ro
+      - ./init/dml.sql:/docker-entrypoint-initdb.d/02_dml.sql:ro
 
 volumes:
   postgres_data:

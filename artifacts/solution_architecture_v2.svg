@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#c2410c"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+    <style>
+      .title { font: 700 43px "Segoe UI", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 19px "Segoe UI", Arial, sans-serif; fill: #64748b; }
+      .boundary { fill: #f8fafc; stroke: #64748b; stroke-width: 2; }
+      .boundary-label { font: 600 17px "Segoe UI", Arial, sans-serif; fill: #475569; }
+      .box-title { font: 700 18px "Segoe UI", Arial, sans-serif; fill: #ffffff; }
+      .box-type { font: 400 14px "Segoe UI", Arial, sans-serif; fill: #e0f2fe; }
+      .box-body { font: 400 14px "Segoe UI", Arial, sans-serif; fill: #ffffff; }
+      .box-note { font: 600 13px "Segoe UI", Arial, sans-serif; fill: #0c4a6e; }
+      .actor { fill: #0f4c81; }
+      .actor-text { font: 600 17px "Segoe UI", Arial, sans-serif; fill: #ffffff; }
+      .gui { fill: #1769b2; }
+      .service { fill: #6554c0; }
+      .core { fill: #087f8c; }
+      .analytics { fill: #c75b12; }
+      .data { fill: #475569; }
+      .external { fill: #3e91d8; }
+      .edge { fill: none; stroke: #1e293b; stroke-width: 2; marker-end: url(#arrow); }
+      .edge-bi { fill: none; stroke: #1e293b; stroke-width: 2; marker-start: url(#arrow); marker-end: url(#arrow); }
+      .optional { fill: none; stroke: #c2410c; stroke-width: 2.3; stroke-dasharray: 9 7; marker-end: url(#arrowOrange); }
+      .edge-label { font: 500 13px "Segoe UI", Arial, sans-serif; fill: #1e293b; }
+      .optional-label { font: 600 13px "Segoe UI", Arial, sans-serif; fill: #9a3412; }
+      .step-circle { fill: #ffffff; stroke: #1e293b; stroke-width: 2; }
+      .step-text { font: 700 14px "Segoe UI", Arial, sans-serif; fill: #1e293b; }
+      .legend { font: 600 13px "Segoe UI", Arial, sans-serif; fill: #334155; }
+      .external-title { font: 700 18px "Segoe UI", Arial, sans-serif; fill: #ffffff; }
+      .external-body { font: 400 14px "Segoe UI", Arial, sans-serif; fill: #e0f2fe; }
+    </style>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#ffffff"/>
+  <text x="66" y="70" class="title">Техническая архитектура программного решения</text>
+  <text x="68" y="104" class="subtitle">Имитационная модель оценки качества информационных процессов</text>
+
+  <rect x="255" y="138" width="1325" height="875" rx="34" class="boundary"/>
+  <text x="283" y="992" class="boundary-label">[Desktop-приложение Python 3.11]</text>
+
+  <!-- User -->
+  <g filter="url(#shadow)">
+    <circle cx="91" cy="466" r="36" class="actor"/>
+    <rect x="31" y="505" width="120" height="145" rx="34" class="actor"/>
+  </g>
+  <text x="91" y="583" text-anchor="middle" class="actor-text">Пользователь</text>
+
+  <!-- Main GUI -->
+  <g filter="url(#shadow)">
+    <rect x="300" y="370" width="270" height="205" rx="18" class="gui"/>
+  </g>
+  <text x="435" y="405" text-anchor="middle" class="box-title">main.py / gui/app.py</text>
+  <text x="435" y="429" text-anchor="middle" class="box-type">[MainWindow, PySide6]</text>
+  <text x="435" y="466" text-anchor="middle" class="box-body">4 вкладки конфигурации</text>
+  <text x="435" y="490" text-anchor="middle" class="box-body">Параметры периода моделирования</text>
+  <text x="435" y="514" text-anchor="middle" class="box-body">Запуск, прогресс и обработка ошибок</text>
+  <text x="435" y="538" text-anchor="middle" class="box-body">Создание окна результатов</text>
+
+  <!-- Config service -->
+  <g filter="url(#shadow)">
+    <rect x="645" y="180" width="305" height="175" rx="18" class="service"/>
+  </g>
+  <text x="797" y="214" text-anchor="middle" class="box-title">configuration_service.py</text>
+  <text x="797" y="238" text-anchor="middle" class="box-type">[Сервис конфигурации]</text>
+  <text x="797" y="275" text-anchor="middle" class="box-body">CRUD датчиков, пунктов и групп</text>
+  <text x="797" y="299" text-anchor="middle" class="box-body">Проверка маршрутов и параметров</text>
+  <text x="797" y="323" text-anchor="middle" class="box-body">Очистка результатов прошлого прогона</text>
+
+  <!-- Thread and orchestrator -->
+  <g filter="url(#shadow)">
+    <rect x="645" y="410" width="305" height="215" rx="18" class="service"/>
+  </g>
+  <text x="797" y="444" text-anchor="middle" class="box-title">SimulationThread</text>
+  <text x="797" y="468" text-anchor="middle" class="box-type">gui/simulation_runner.py</text>
+  <text x="797" y="505" text-anchor="middle" class="box-body">Фоновое выполнение без блокировки GUI</text>
+  <text x="797" y="529" text-anchor="middle" class="box-body">Валидация запроса и конфигурации</text>
+  <text x="797" y="553" text-anchor="middle" class="box-body">Очистка динамики, запуск модели</text>
+  <text x="797" y="577" text-anchor="middle" class="box-body">Расчёт метрик и сбор SimulationResult</text>
+
+  <!-- Simulation core -->
+  <g filter="url(#shadow)">
+    <rect x="1020" y="375" width="330" height="270" rx="18" class="core"/>
+  </g>
+  <text x="1185" y="410" text-anchor="middle" class="box-title">simulation / events / domain</text>
+  <text x="1185" y="434" text-anchor="middle" class="box-type">[Дискретно-событийное ядро]</text>
+  <text x="1185" y="473" text-anchor="middle" class="box-body">Очередь событий heapq по времени</text>
+  <text x="1185" y="500" text-anchor="middle" class="box-body">DETECTION → START_PROCESSING</text>
+  <text x="1185" y="524" text-anchor="middle" class="box-body">→ END_PROCESSING → следующий узел</text>
+  <text x="1185" y="558" text-anchor="middle" class="box-body">Каналы обслуживания и FIFO-очереди</text>
+  <text x="1185" y="582" text-anchor="middle" class="box-body">Контроль срока актуальности сообщения</text>
+  <text x="1185" y="606" text-anchor="middle" class="box-body">Пакетная фиксация истории событий</text>
+
+  <!-- Data access -->
+  <g filter="url(#shadow)">
+    <rect x="1400" y="280" width="145" height="385" rx="18" class="data"/>
+  </g>
+  <text x="1472" y="316" text-anchor="middle" class="box-title">db/*.py</text>
+  <text x="1472" y="340" text-anchor="middle" class="box-type">[Слой данных]</text>
+  <text x="1472" y="382" text-anchor="middle" class="box-body">SQLAlchemy ORM</text>
+  <text x="1472" y="409" text-anchor="middle" class="box-body">SessionLocal</text>
+  <text x="1472" y="448" text-anchor="middle" class="box-body">Загрузка</text>
+  <text x="1472" y="470" text-anchor="middle" class="box-body">конфигурации</text>
+  <text x="1472" y="507" text-anchor="middle" class="box-body">Запись messages</text>
+  <text x="1472" y="529" text-anchor="middle" class="box-body">и message_events</text>
+  <text x="1472" y="566" text-anchor="middle" class="box-body">SQL-запросы</text>
+  <text x="1472" y="588" text-anchor="middle" class="box-body">аналитики</text>
+  <rect x="1424" y="617" width="97" height="28" rx="14" fill="#e2e8f0"/>
+  <text x="1472" y="636" text-anchor="middle" class="box-note">psycopg2</text>
+
+  <!-- Analytics -->
+  <g filter="url(#shadow)">
+    <rect x="1020" y="725" width="360" height="205" rx="18" class="analytics"/>
+  </g>
+  <text x="1200" y="760" text-anchor="middle" class="box-title">analytics/*.py</text>
+  <text x="1200" y="784" text-anchor="middle" class="box-type">[Расчёт показателей и визуализация]</text>
+  <text x="1200" y="821" text-anchor="middle" class="box-body">Сообщения, актуальность, полнота</text>
+  <text x="1200" y="845" text-anchor="middle" class="box-body">Поток, очереди и сквозная задержка</text>
+  <text x="1200" y="875" text-anchor="middle" class="box-body">7 объектов Matplotlib Figure в памяти</text>
+  <text x="1200" y="901" text-anchor="middle" class="box-body">CSV-журнал событий создаётся по запросу</text>
+
+  <!-- Results window -->
+  <g filter="url(#shadow)">
+    <rect x="610" y="750" width="335" height="180" rx="18" class="gui"/>
+  </g>
+  <text x="777" y="785" text-anchor="middle" class="box-title">ResultsWindow</text>
+  <text x="777" y="809" text-anchor="middle" class="box-type">[Окно результатов, PySide6]</text>
+  <text x="777" y="846" text-anchor="middle" class="box-body">FigureCanvasQTAgg во вкладках</text>
+  <text x="777" y="870" text-anchor="middle" class="box-body">Масштабирование и навигация</text>
+  <text x="777" y="894" text-anchor="middle" class="box-body">Кнопка «Сохранить единый CSV...»</text>
+  <rect x="662" y="940" width="230" height="32" rx="16" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="777" y="961" text-anchor="middle" class="box-note">PNG автоматически не создаются</text>
+
+  <!-- PostgreSQL -->
+  <g filter="url(#shadow)">
+    <path d="M1655 330 C1655 295 1845 295 1845 330 L1845 570 C1845 607 1655 607 1655 570 Z" class="external"/>
+    <ellipse cx="1750" cy="330" rx="95" ry="35" fill="#5ba4e3" stroke="#2374b8" stroke-width="2"/>
+    <path d="M1655 570 C1655 607 1845 607 1845 570" fill="none" stroke="#2374b8" stroke-width="2"/>
+  </g>
+  <text x="1750" y="397" text-anchor="middle" class="external-title">PostgreSQL 15</text>
+  <text x="1750" y="423" text-anchor="middle" class="external-body">[Docker-контейнер]</text>
+  <text x="1750" y="466" text-anchor="middle" class="external-body">Конфигурация системы</text>
+  <text x="1750" y="490" text-anchor="middle" class="external-body">Маршруты и распределения</text>
+  <text x="1750" y="524" text-anchor="middle" class="external-body">Сообщения и события</text>
+  <text x="1750" y="548" text-anchor="middle" class="external-body">последнего прогона</text>
+
+  <!-- Optional CSV folder -->
+  <g filter="url(#shadow)">
+    <path d="M1650 775 H1725 L1750 750 H1855 V925 H1650 Z" fill="#f97316"/>
+    <path d="M1650 775 H1855 V805 H1650 Z" fill="#fb923c"/>
+  </g>
+  <text x="1752" y="843" text-anchor="middle" class="external-title">Каталог пользователя</text>
+  <text x="1752" y="871" text-anchor="middle" class="external-body">1 CSV-журнал всех событий</text>
+  <text x="1752" y="895" text-anchor="middle" class="external-body">создаётся по желанию</text>
+
+  <!-- Flow arrows -->
+  <path d="M151 550 H300" class="edge"/>
+  <text x="224" y="532" text-anchor="middle" class="edge-label">Работа с GUI</text>
+  <circle cx="190" cy="550" r="14" class="step-circle"/><text x="190" y="555" text-anchor="middle" class="step-text">1</text>
+
+  <path d="M570 410 H610 V265 H645" class="edge"/>
+  <text x="626" y="338" text-anchor="middle" class="edge-label" transform="rotate(-90 626 338)">CRUD конфигурации</text>
+
+  <path d="M570 483 H645" class="edge"/>
+  <text x="607" y="464" text-anchor="middle" class="edge-label">SimulationRequest</text>
+  <circle cx="607" cy="483" r="14" class="step-circle"/><text x="607" y="488" text-anchor="middle" class="step-text">2</text>
+
+  <path d="M797 410 V355" class="edge"/>
+  <text x="872" y="388" text-anchor="middle" class="edge-label">validate()</text>
+  <circle cx="797" cy="382" r="14" class="step-circle"/><text x="797" y="387" text-anchor="middle" class="step-text">3</text>
+
+  <path d="M950 520 H1020" class="edge"/>
+  <text x="984" y="501" text-anchor="middle" class="edge-label">run_simulation()</text>
+  <circle cx="984" cy="520" r="14" class="step-circle"/><text x="984" y="525" text-anchor="middle" class="step-text">4</text>
+
+  <path d="M950 570 H980 V335 H1400" class="edge"/>
+  <text x="1165" y="318" text-anchor="middle" class="edge-label">reset результатов и load_simulation_config()</text>
+
+  <path d="M950 265 H1400" class="edge"/>
+  <text x="1175" y="248" text-anchor="middle" class="edge-label">Чтение и изменение справочников</text>
+
+  <path d="M1350 530 H1400" class="edge"/>
+  <text x="1375" y="510" text-anchor="middle" class="edge-label">Пакеты истории</text>
+  <circle cx="1375" cy="530" r="14" class="step-circle"/><text x="1375" y="535" text-anchor="middle" class="step-text">5</text>
+
+  <path d="M1545 466 H1655" class="edge-bi"/>
+  <text x="1600" y="446" text-anchor="middle" class="edge-label">SQL</text>
+
+  <path d="M1400 610 H1380 V820" class="edge"/>
+  <text x="1391" y="710" class="edge-label" transform="rotate(90 1391 710)">Результаты прогона</text>
+  <circle cx="1380" cy="680" r="14" class="step-circle"/><text x="1380" y="685" text-anchor="middle" class="step-text">6</text>
+
+  <path d="M1020 825 H945" class="edge"/>
+  <text x="982" y="806" text-anchor="middle" class="edge-label">Figure + метрики</text>
+  <circle cx="982" cy="825" r="14" class="step-circle"/><text x="982" y="830" text-anchor="middle" class="step-text">7</text>
+
+  <path d="M645 605 H600 V805 H610" class="edge"/>
+  <text x="588" y="703" class="edge-label" transform="rotate(90 588 703)">Сигнал completed</text>
+
+  <path d="M610 885 H570 V575" class="edge"/>
+  <text x="559" y="723" class="edge-label" transform="rotate(-90 559 723)">MainWindow открывает ResultsWindow</text>
+
+  <path d="M945 895 H1010 V960 H1605 V850 H1650" class="optional"/>
+  <text x="1310" y="983" text-anchor="middle" class="optional-label">Только после нажатия «Сохранить единый CSV...» и выбора имени файла</text>
+  <circle cx="1598" cy="850" r="14" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+  <text x="1598" y="855" text-anchor="middle" class="step-text" fill="#9a3412">8</text>
+
+  <!-- Legend -->
+  <rect x="290" y="165" width="292" height="145" rx="16" fill="#ffffff" stroke="#cbd5e1"/>
+  <rect x="310" y="187" width="18" height="18" rx="4" class="gui"/><text x="340" y="201" class="legend">Пользовательский интерфейс</text>
+  <rect x="310" y="215" width="18" height="18" rx="4" class="service"/><text x="340" y="229" class="legend">Сервисы и координация</text>
+  <rect x="310" y="243" width="18" height="18" rx="4" class="core"/><text x="340" y="257" class="legend">Ядро моделирования</text>
+  <rect x="310" y="271" width="18" height="18" rx="4" class="analytics"/><text x="340" y="285" class="legend">Аналитика и экспорт</text>
+</svg>
